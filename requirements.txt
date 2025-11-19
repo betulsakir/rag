@@ -1,0 +1,24 @@
+# Core Dependencies
+python-dotenv==1.0.0
+openai==1.54.3
+pydantic==2.9.2
+
+# LangChain Framework
+langchain==0.3.0
+langchain-community==0.3.0
+langchain-openai==0.2.0
+langgraph==0.2.0
+langsmith==0.2.0
+
+# Azure SDKs
+azure-search-documents==11.6.0b5
+azure-core==1.32.0
+
+# UI
+streamlit==1.40.0
+
+# Utilities
+tiktoken==0.7.0
+
+# Visualization (optional)
+matplotlib==3.8.0
