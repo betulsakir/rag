@@ -1,0 +1,15 @@
+{
+  "domain": "sanat",
+  "display_name": "Sanat Terapisi ve Zihinsel Sağlık",
+  "description": "Sanat terapisi, zihinsel bozukluklar, depresyon, stres",
+  "config": {
+    "chunk_size": 800,
+    "chunk_overlap": 100,
+    "extract_tables": true
+  },
+  "search_config": {
+    "top_k": 5,
+    "similarity_threshold": 0.7
+  },
+  "note": "Anahtar kelimeler TF-IDF ile otomatik çıkarılır"
+}

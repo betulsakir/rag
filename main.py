@@ -8,7 +8,6 @@ sys.path.insert(0, str(project_root))
 
 
 def main():
-    """Streamlit uygulamasını başlat"""
     import argparse
     
     parser = argparse.ArgumentParser(description="RAG Chatbot - Hibrit Search")

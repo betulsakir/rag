@@ -1,0 +1,15 @@
+{
+  "domain": "sağlık",
+  "display_name": "Yeme Bozuklukları ve Duygular",
+  "description": "Yeme bozuklukları, duygusal düzenleme, psikolojik süreçler",
+  "config": {
+    "chunk_size": 800,
+    "chunk_overlap": 100,
+    "extract_tables": true
+  },
+  "search_config": {
+    "top_k": 5,
+    "similarity_threshold": 0.7
+  },
+  "note": "Anahtar kelimeler TF-IDF ile otomatik çıkarılır"
+}
