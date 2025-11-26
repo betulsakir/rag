@@ -1,4 +1,7 @@
-
+"""
+Sanat Domain - Helper Functions
+RAG işlemleri için yardımcı fonksiyonlar.
+"""
 
 from typing import List, Dict, Any
 
@@ -13,7 +16,7 @@ def preprocess_art_text(text: str) -> str:
     Returns:
         str: İşlenmiş metin
     """
-  
+    # Basit: Sadece lowercase (TF-IDF ve search için yeterli)
     text = text.lower()
     
     return text
@@ -61,5 +64,5 @@ def enrich_art_metadata(chunk: Dict[str, Any]) -> Dict[str, Any]:
     else:
         chunk["metadata"]["content_subtype"] = "text"
     
-    
     return chunk
+

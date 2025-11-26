@@ -1,36 +1,32 @@
-# RAG Mini3 - SuperGraph ile Geliştirilmiş RAG Projesi
+# RAG Mini3 - Sağlık ve Sanat RAG Chatbot
 
-Bu proje, **LangGraph framework** kullanarak geliştirilmiş bir **Retrieval Augmented Generation (RAG)** chatbot projesidir. SuperGraph (Ana Orkestratör) yapısı ile çok aşamalı RAG sistemi kullanarak, ev aletleri hakkında sorulara cevap verir.
+Sağlık ve sanat alanlarında yüklenmiş PDF'ler için modüler ve basit bir **Retrieval Augmented Generation (RAG)** chatbot projesi.
 
-## 🚀 Özellikler
+## 🎯 Özellikler
 
-### SuperGraph - Ana Orkestratör
-- **LangGraph**: Node yapısı ile workflow orchestration
-- **Agent-Based Architecture**: Tools kullanarak akıllı cevaplar
-- **Çok Aşamalı İşleme**: Soru iyileştirme, ekip seçimi, doküman arama ve cevap oluşturma
-- **Graph Nodes**:
-  - 📝 **Rewriter**: Soruyu düzelt/iyileştir
-  - 🎯 **Supervisor**: Hangi ekibi görevlendirecek?
-  - 🔍 **Retriever Team**: RAG ile doküman retrieval
-  - 💬 **General Answer Team**: Genel sorular için cevap
-  - 🤖 **Agent Team**: Tools kullanarak akıllı cevaplar
-  - 🔧 **Tool Executor**: Tool call'ları execute eder
-  - ✍️ **Composer**: Final cevabı oluştur
-  
+### Domain-Specific RAG
+- **Sağlık Domaini**: Yeme bozuklukları ve duygusal düzenleme konularında uzmanlaşmış
+- **Sanat Domaini**: Sanat terapisi ve zihinsel sağlık konularında uzmanlaşmış
+- **Otomatik Domain Tespiti**: Soru tipine göre otomatik olarak domain seçimi
+
+### Modüler Mimari
+- **LangGraph**: Node bazlı orkestrasyon
+- **4 Aşamalı Pipeline**:
+  - 📝 **Rewriter** – Soruyu domain-specific olarak iyileştirir
+  - 🎯 **Supervisor** – Domain tespiti ve routing
+  - 🔍 **Retriever** – Azure Search üzerinde hibrit arama (vector + keyword)
+  - 🤖 **Composer** – Domain-specific prompt ile final cevap oluşturur
+
 ### Hibrit Arama
 - **Hybrid Search**: Azure Search'te hibrit arama (vector + keyword)
+- **Domain Filtering**: Sadece ilgili domain'deki dokümanları arar
 - **Doküman Retrieval**: İlgili dokümanları bulup context olarak kullanma
-
-### Veri Seti
-- 7 farklı ev aleti ürünü (Kahve Makinesi, Blender, Tost Makinesi, Mikrodalga, Süpürge, Ütü, Fırın)
-- Her ürün için detaylı kullanım kılavuzu
-- Sorun giderme, teknik özellikler, garanti bilgileri
 
 ### UI
 - **Streamlit** ile modern chat arayüzü
 - ChatGPT tarzı konuşma geçmişi
 - Kaynak gösterimi
-- SuperGraph workflow ile çok aşamalı işleme
+- Streaming durum mesajları
 
 ## 📋 Gereksinimler
 
@@ -52,7 +48,7 @@ cd rag-mini3
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 ```
 
 ### 3. Bağımlılıkları Yükleyin
@@ -84,19 +80,13 @@ EMBEDDING_DEPLOYMENT=text-embedding-ada-002
 EMBEDDING_API_VERSION=2023-05-15
 ```
 
-### 5. Index Oluşturma
+### 5. PDF Dosyalarını Hazırlayın
 
-Azure Search index'ini oluşturmak için:
+PDF dosyalarınızı şu klasörlere yerleştirin:
+- `settings/sağlık/sağlık.pdf`
+- `settings/sanat/sanat.pdf`
 
-```bash
-python backend/utils/azure_search_manager.py
-```
-
-Bu komut:
-- Index'i oluşturur
-- JSON dosyasındaki verileri chunk'lara böler
-- Her chunk için embedding oluşturur
-- Index'e yükler
+PDF'ler Azure Search'e indexlenmiş olmalıdır. Indexleme için Azure Search Manager kullanılabilir.
 
 ## 🎯 Kullanım
 
@@ -111,111 +101,90 @@ python main.py --port 8080
 
 Tarayıcıda açın: `http://127.0.0.1:7860`
 
-### SuperGraph Workflow
+### RAG Pipeline
 
-Proje **SuperGraph** (Ana Orkestratör) yapısı kullanır. Çok aşamalı işleme ile:
-1. Soruyu iyileştirir (Rewriter)
-2. Hangi ekibin cevap vereceğine karar verir (Supervisor)
-3. **Ekip seçimi:**
-   - **Retriever Team**: RAG ile doküman araması
-   - **General Team**: Genel sorulara cevap
-   - **Agent Team**: Tools kullanarak akıllı cevaplar (hesaplama, ürün listesi, vb.)
-4. **Tool Executor**: Agent'ın tool call'larını execute eder
-5. Final cevabı oluşturur (Composer)
+1. **Rewriter**: Kullanıcı mesajı domain-specific olarak iyileştirilir
+2. **Supervisor**: Soru tipi analiz edilir ve domain tespiti yapılır
+3. **Retriever**: Azure Search'te hibrit (vektör + keyword) arama yapılır, sadece ilgili domain'deki dokümanlar filtrelenir
+4. **Composer**: Domain-specific prompt ile dokümanlardan nihai cevap hazırlanır; kaynak listesi oluşturulur
 
-### Tools (Agent Araçları)
-
-Agent Team şu tools'ları kullanabilir:
-- 🔍 **document_search**: Doküman araması (query, top_k)
-- 📦 **get_product_info**: Ürün bilgisi (product_id)
-- 🧮 **calculate**: Matematiksel hesaplama (expression)
-- 📋 **list_all_products**: Tüm ürünleri listele
-
-
-
-### Dosya İlişkileri
+## 📁 Proje Yapısı
 
 ```
-main.py
-  └── streamlit_app.py
-        └── super_graph.py (SuperGraph - Ana Orkestratör)
-              ├── ConfigManager
-              ├── ChatHistoryManager
-              ├── AzureChatOpenAI (LLM)
-              ├── AzureOpenAIEmbeddings
-              │
-              ├── HybridSearch
-              │     └── AzureSearch (Vector Store)
-              │
-              └── Graph Nodes
-                    ├── Rewriter Node (Soruyu iyileştir)
-                    ├── Supervisor Node (Ekip seçimi)
-                    ├── Retriever Team Node (Doküman arama)
-                    ├── General Answer Team Node (Genel sorular)
-                    ├── Agent Team Node (Tools ile akıllı cevaplar)
-                    ├── Tool Executor Node (Tool execution)
-                    └── Composer Node (Final cevap)
+rag-mini3/
+├── backend/
+│   ├── api/
+│   │   └── streamlit_app.py      # Streamlit UI
+│   ├── generators/
+│   │   ├── cache.py              # Cache kontrol ve güncelleme node'ları
+│   │   ├── rewriter.py           # Soru iyileştirme node
+│   │   ├── supervisor.py         # Domain tespiti ve routing node
+│   │   ├── document_retriever.py # Doküman arama ve tool call detection node
+│   │   ├── tool_node.py          # Tool execution node
+│   │   └── composer.py           # Final cevap oluşturma node
+│   ├── utils/
+│   │   ├── azure_search_manager.py  # Azure Search yönetimi
+│   │   └── prompt_loader.py         # Domain-specific prompt loader
+│   ├── config_manager.py         # Konfigürasyon yönetimi
+│   ├── chat_history.py           # SQLite chat history yönetimi
+│   └── super_graph.py            # Ana LangGraph orkestratörü
+├── settings/
+│   ├── sağlık/
+│   │   ├── prompts.py            # Sağlık domain prompt'ları
+│   │   └── sağlık.pdf
+│   └── sanat/
+│       ├── prompts.py            # Sanat domain prompt'ları
+│       └── sanat.pdf
+├── data/
+│   └── chat_history.db           # SQLite veritabanı
+├── main.py                       # Ana giriş noktası
+└── requirements.txt
 ```
 
-## 🐛 Debug ve Test
+## 🔄 İş Akışı
 
-### Test Script
+```
+Kullanıcı Sorusu
+    ↓
+[Rewriter Node]
+    ↓ Domain-specific prompt ile soru iyileştirme
+[Supervisor Node]
+    ↓ Domain tespiti (saglik/sanat/general)
+[Retriever Node]
+    ↓ Domain filter ile hibrit arama
+[Composer Node]
+    ↓ Domain-specific prompt ile cevap oluşturma
+Final Cevap + Kaynaklar
+```
 
-Projeyi test etmek için:
+## 📝 Domain-Specific Prompt'lar
+
+Her domain için özel prompt'lar `settings/` klasöründe tanımlıdır:
+
+- **Sağlık**: `settings/sağlık/prompts.py`
+- **Sanat**: `settings/sanat/prompts.py`
+
+Prompt'lar otomatik olarak yüklenir ve domain tespitine göre kullanılır.
+
+## 🧪 Test
+
+Uygulamayı test etmek için:
 
 ```bash
-python test_supergraph.py
-```
-
-Test modları:
-1. **Tek Sorgu Test**: Basit debug için
-2. **Context Memory Test**: 2 ardışık soru (context takibi)
-3. **Node-by-Node Test**: Her node'u ayrı test et
-4. **Hepsi**: Tüm testleri çalıştır
-
-### VS Code Debug
-
-`.vscode/launch.json` hazır! F5'e basıp seç:
-- 🐛 **Debug SuperGraph Test** - Test script debug
-- 🌐 **Debug Streamlit App** - UI debug
-- 🔍 **Debug Azure Search Manager** - Indexleme debug
-- 📝 **Debug Current File** - Aktif dosya debug
-
-#### Breakpoint Noktaları:
-
-**SuperGraph Query:**
-- `backend/core/super_graph.py` Line 225 (User mesajı kayıt)
-- `backend/core/super_graph.py` Line 242 (Graph invoke)
-
-**Node'lar:**
-- `backend/core/nodes/rewriter.py` Line 46 (Chat history)
-- `backend/core/nodes/supervisor.py` Line 55 (Karar)
-- `backend/core/nodes/retriever_team.py` Line 28 (Arama)
-- `backend/core/nodes/composer.py` Line 30 (Context oluşturma)
-
-Detaylı dokümantasyon:
-- 📖 [İş Akışları Detaylı Rehber](docs/WORKFLOW_DETAILED.md) - Tüm senaryolar ve node detayları
-- 🐛 [Debug Rehberi](docs/DEBUG_GUIDE_DETAILED.md) - Adım adım debug ve breakpoint noktaları
-- 🔄 [İş Akışları](docs/WORKFLOW.md) - Genel mimari ve akış
-
-### Logs
-
-Terminal'de debug logları görmek için:
-
-```bash
-# Streamlit çalıştır (loglar terminal'de görünür)
 python main.py
-
-# Test script çalıştır
-python test_supergraph.py
 ```
 
-Loglar:
-- 📝 `Rewriter: 'soru' → 'iyileştirilmiş soru'`
-- 🎯 `Supervisor: Karar = retriever`
-- 🔍 `Retriever: 5 doküman bulundu`
-- ✍️ `Composer: 5 doküman alındı`
+Tarayıcıda açılan arayüzden örnek sorular sorabilir veya kendi sorularınızı test edebilirsiniz.
 
+## 📚 Teknolojiler
 
+- **LangGraph**: Workflow orkestrasyonu
+- **LangChain**: LLM entegrasyonu
+- **Azure OpenAI**: GPT ve embedding modelleri
+- **Azure AI Search**: Vector ve keyword search
+- **Streamlit**: Web arayüzü
+- **SQLite**: Chat history saklama
 
+## 📄 Lisans
 
+Bu proje özel kullanım içindir.

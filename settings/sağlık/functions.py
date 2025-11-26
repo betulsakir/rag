@@ -1,4 +1,7 @@
-
+"""
+Sağlık Domain - Helper Functions
+RAG işlemleri için yardımcı fonksiyonlar.
+"""
 
 from typing import List, Dict, Any
 
@@ -61,6 +64,5 @@ def enrich_health_metadata(chunk: Dict[str, Any]) -> Dict[str, Any]:
     else:
         chunk["metadata"]["content_subtype"] = "text"
     
-
-    
     return chunk
+

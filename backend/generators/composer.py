@@ -10,7 +10,7 @@ from langchain_core.prompts import ChatPromptTemplate
 
 def create_composer_node(
     llm,
-    get_system_prompt: Callable[[], str],
+    get_system_prompt: Callable[[Optional[str]], str],
     get_chat_history: Optional[Callable] = None
 ):
     """
@@ -18,7 +18,7 @@ def create_composer_node(
     
     Args:
         llm: LLM instance
-        get_system_prompt: Sistem prompt'unu getiren fonksiyon
+        get_system_prompt: Domain'e göre sistem prompt'unu getiren fonksiyon (domain parametresi alır)
         get_chat_history: Chat geçmişini getiren fonksiyon
         
     Returns:
@@ -39,9 +39,12 @@ Lütfen sadece kaynaklardaki bilgileri kullanarak cevap ver.""")
     ])
     
     def composer_node(state: Dict[str, Any]) -> Dict[str, Any]:
-
+        """Final cevabı oluştur"""
         question = state.get("original_question", "")
         docs = state.get("retrieved_docs", [])
+        
+        # Domain al (domain-specific prompt için)
+        domain = state.get("detected_domain", "general")
         
         # Kaynakları formatla
         if not docs:
@@ -54,7 +57,7 @@ Lütfen sadece kaynaklardaki bilgileri kullanarak cevap ver.""")
         
         for i, doc in enumerate(docs[:5], 1):
             content = doc.get("content", "")
-            title = doc.get("title", f"Kaynak {i}")
+            title = doc.get("title", doc.get("source", f"Kaynak {i}"))
             score = doc.get("@search.score", 0)
             
             sources_text += f"\n[Kaynak {i}] {title}\n{content[:500]}\n"
@@ -72,14 +75,17 @@ Lütfen sadece kaynaklardaki bilgileri kullanarak cevap ver.""")
                 history_text = "\nÖNCEKİ KONUŞMA:\n"
                 for msg in history[-2:]:
                     role = "Sen" if msg.get("role") == "assistant" else "Kullanıcı"
-                    content = msg.get("message", "")[:100]
+                    content = msg.get("content", msg.get("message", ""))[:100]
                     history_text += f"{role}: {content}\n"
         
-        # Cevap oluştur
+        # Cevap oluştur (domain-specific prompt ile)
         try:
+            # Domain'e göre system prompt al
+            system_prompt_text = get_system_prompt(domain)
+            
             chain = compose_prompt | llm
             response = chain.invoke({
-                "system_prompt": get_system_prompt(),
+                "system_prompt": system_prompt_text,
                 "question": question,
                 "sources_text": sources_text,
                 "history_text": history_text
@@ -89,7 +95,7 @@ Lütfen sadece kaynaklardaki bilgileri kullanarak cevap ver.""")
             state["final_answer"] = answer
             state["sources"] = sources_list
             
-            print(f"✅ Composer: Cevap oluşturuldu ({len(answer)} karakter)")
+            print(f"✅ Composer: Cevap oluşturuldu ({len(answer)} karakter, domain: {domain})")
             
         except Exception as e:
             print(f"⚠️  Composer hatası: {e}")
